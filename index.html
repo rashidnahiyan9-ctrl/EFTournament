@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EFTournament Standings (Auto-Saved)</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --card-bg: #121824;
+            --border-color: #1f293d;
+            --group-a-color: #0088ff;
+            --group-b-color: #ffb700;
+            --text-main: #ffffff;
+            --text-sub: #8a99ad;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .btn-reset {
+            background-color: #dc2626;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+
+        .btn-reset:hover {
+            background-color: #b91c1c;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 850px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            .header-section {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            border-top: 4px solid var(--border-color);
+        }
+
+        .group-a { border-top-color: var(--group-a-color); }
+        .group-b { border-top-color: var(--group-b-color); }
+
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            text-transform: uppercase;
+        }
+
+        .group-a h2 { color: var(--group-a-color); }
+        .group-b h2 { color: var(--group-b-color); }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            padding: 8px 4px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            color: var(--text-sub);
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        td.player-name {
+            text-align: left;
+            font-weight: bold;
+        }
+
+        tr.top-row {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 2px 5px;
+            border-radius: 3px;
+            margin-left: 5px;
+        }
+
+        .group-a .badge { background: rgba(0, 136, 255, 0.2); color: var(--group-a-color); }
+        .group-b .badge { background: rgba(255, 183, 0, 0.2); color: var(--group-b-color); }
+
+        /* Match inputs */
+        .match-inputs {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .match-inputs h3 {
+            margin: 0 0 10px 0;
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            text-transform: uppercase;
+        }
+
+        .match-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .match-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .score-input {
+            width: 35px;
+            height: 25px;
+            text-align: center;
+            background-color: #1a2332;
+            border: 1px solid #334155;
+            color: #fff;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .score-input:focus {
+            outline: none;
+            border-color: #0088ff;
+        }
+
+        /* Final Stage */
+        .final-stage {
+            background-color: var(--card-bg);
+            border: 2px solid #334155;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .final-stage h2 {
+            margin-top: 0;
+            color: #f1f5f9;
+            letter-spacing: 2px;
+            font-size: 1.4rem;
+        }
+
+        .matchup {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .team-box {
+            padding: 10px 20px;
+            border-radius: 8px;
+            min-width: 140px;
+        }
+
+        .team-a { background: rgba(0, 136, 255, 0.15); border: 1px solid var(--group-a-color); color: #60a5fa; }
+        .team-b { background: rgba(255, 183, 0, 0.15); border: 1px solid var(--group-b-color); color: #facc15; }
+
+        .vs {
+            font-style: italic;
+            font-size: 1.3rem;
+            color: var(--text-sub);
+        }
+
+        .winner-announcement {
+            margin-top: 15px;
+            font-size: 1.2rem;
+            color: #10b981;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <h1>EFTournament Standings</h1>
+        <button class="btn-reset" onclick="resetTournament()">Clear & Reset All</button>
+    </div>
+
+    <div class="dashboard">
+        <!-- GROUP A -->
+        <div class="card group-a">
+            <h2>Group A</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pos</th>
+                        <th style="text-align: left;">Player</th>
+                        <th>P</th>
+                        <th>W</th>
+                        <th>D</th>
+                        <th>L</th>
+                        <th>GF</th>
+                        <th>GA</th>
+                        <th>GD</th>
+                        <th>PTS</th>
+                    </tr>
+                </thead>
+                <tbody id="table-a"></tbody>
+            </table>
+
+            <div class="match-inputs">
+                <h3>Enter Match Scores</h3>
+                <div class="match-row">
+                    <span>SAYMON</span>
+                    <div>
+                        <input type="number" min="0" class="score-input" id="m-a1-s1" oninput="updateTournament()">
+                        -
+                        <input type="number" min="0" class="score-input" id="m-a1-s2" oninput="updateTournament()">
+                    </div>
+                    <span>NAJIB</span>
+                </div>
+                <div class="match-row">
+                    <span>NAJIB</span>
+                    <div>
+                        <input type="number" min="0" class="score-input" id="m-a2-s1" oninput="updateTournament()">
+                        -
+                        <input type="number" min="0" class="score-input" id="m-a2-s2" oninput="updateTournament()">
+                    </div>
+                    <span>SRIJAN</span>
+                </div>
+                <div class="match-row">
+                    <span>SAYMON</span>
+                    <div>
+                        <input type="number" min="0" class="score-input" id="m-a3-s1" oninput="updateTournament()">
+                        -
+                        <input type="number" min="0" class="score-input" id="m-a3-s2" oninput="updateTournament()">
+                    </div>
+                    <span>SRIJAN</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- GROUP B -->
+        <div class="card group-b">
+            <h2>Group B</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pos</th>
+                        <th style="text-align: left;">Player</th>
+                        <th>P</th>
+                        <th>W</th>
+                        <th>D</th>
+                        <th>L</th>
+                        <th>GF</th>
+                        <th>GA</th>
+                        <th>GD</th>
+                        <th>PTS</th>
+                    </tr>
+                </thead>
+                <tbody id="table-b"></tbody>
+            </table>
+
+            <div class="match-inputs">
+                <h3>Enter Match Scores</h3>
+                <div class="match-row">
+                    <span>EMON</span>
+                    <div>
+                        <input type="number" min="0" class="score-input" id="m-b1-s1" oninput="updateTournament()">
+                        -
+                        <input type="number" min="0" class="score-input" id="m-b1-s2" oninput="updateTournament()">
+                    </div>
+                    <span>SHAJIT</span>
+                </div>
+                <div class="match-row">
+                    <span>SHAJIT</span>
+                    <div>
+                        <input type="number" min="0" class="score-input" id="m-b2-s1" oninput="updateTournament()">
+                        -
+                        <input type="number" min="0" class="score-input" id="m-b2-s2" oninput="updateTournament()">
+                    </div>
+                    <span>SIFAT</span>
+                </div>
+                <div class="match-row">
+                    <span>EMON</span>
+                    <div>
+                        <input type="number" min="0" class="score-input" id="m-b3-s1" oninput="updateTournament()">
+                        -
+                        <input type="number" min="0" class="score-input" id="m-b3-s2" oninput="updateTournament()">
+                    </div>
+                    <span>SIFAT</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FINAL STAGE -->
+    <div class="final-stage">
+        <h2>🏆 FINAL MATCH 🏆</h2>
+        <div class="matchup">
+            <div class="team-box team-a" id="finalist-a">Group A Winner</div>
+            <div>
+                <input type="number" min="0" class="score-input" id="m-f-s1" oninput="updateTournament()">
+                <span class="vs"> VS </span>
+                <input type="number" min="0" class="score-input" id="m-f-s2" oninput="updateTournament()">
+            </div>
+            <div class="team-box team-b" id="finalist-b">Group B Winner</div>
+        </div>
+        <div class="winner-announcement" id="winner-text"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+    // Supabase connection
+    const SUPABASE_URL = "https://brxpoqicuvbmadmeadhx.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_gw4ObTQ-I1ROhfgDGaB63A_WeQ_nNbT";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const SCORE_IDS = [
+        "m-a1-s1","m-a1-s2","m-a2-s1","m-a2-s2","m-a3-s1","m-a3-s2",
+        "m-b1-s1","m-b1-s2","m-b2-s1","m-b2-s2","m-b3-s1","m-b3-s2",
+        "m-f-s1","m-f-s2"
+    ];
+
+    let saveTimer = null;
+    let applyingRemoteData = false;
+
+    function createGroupData(players) {
+        let group = {};
+        players.forEach(p => {
+            group[p] = { name: p, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 };
+        });
+        return group;
+    }
+
+    function processMatch(group, team1, score1Id, score2Id, team2) {
+        const s1Val = document.getElementById(score1Id).value;
+        const s2Val = document.getElementById(score2Id).value;
+
+        if (s1Val !== "" && s2Val !== "") {
+            const s1 = parseInt(s1Val);
+            const s2 = parseInt(s2Val);
+
+            group[team1].p++;
+            group[team2].p++;
+
+            group[team1].gf += s1;
+            group[team1].ga += s2;
+            group[team1].gd = group[team1].gf - group[team1].ga;
+
+            group[team2].gf += s2;
+            group[team2].ga += s1;
+            group[team2].gd = group[team2].gf - group[team2].ga;
+
+            if (s1 > s2) {
+                group[team1].w++;
+                group[team1].pts += 3;
+                group[team2].l++;
+            } else if (s1 === s2) {
+                group[team1].d++;
+                group[team1].pts += 1;
+                group[team2].d++;
+                group[team2].pts += 1;
+            } else {
+                group[team2].w++;
+                group[team2].pts += 3;
+                group[team1].l++;
+            }
+        }
+    }
+
+    function sortAndRender(group, tbodyId) {
+        let sorted = Object.values(group).sort((a, b) => {
+            if (b.pts !== a.pts) return b.pts - a.pts;
+            if (b.gd !== a.gd) return b.gd - a.gd;
+            return b.gf - a.gf;
+        });
+
+        const tbody = document.getElementById(tbodyId);
+        tbody.innerHTML = "";
+
+        sorted.forEach((team, index) => {
+            const tr = document.createElement("tr");
+            if (index === 0) tr.classList.add("top-row");
+
+            const badge = index === 0 ? '<span class="badge">Finals</span>' : '';
+            const gdFormatted = team.gd > 0 ? `+${team.gd}` : team.gd;
+
+            tr.innerHTML = `
+                <td>${index + 1}</td>
+                <td class="player-name">${team.name} ${badge}</td>
+                <td>${team.p}</td>
+                <td>${team.w}</td>
+                <td>${team.d}</td>
+                <td>${team.l}</td>
+                <td>${team.gf}</td>
+                <td>${team.ga}</td>
+                <td>${gdFormatted}</td>
+                <td><strong>${team.pts}</strong></td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        return sorted[0].name;
+    }
+
+    function updateTournament(shouldSave = true) {
+        let groupA = createGroupData(["SAYMON", "NAJIB", "SRIJAN"]);
+        processMatch(groupA, "SAYMON", "m-a1-s1", "m-a1-s2", "NAJIB");
+        processMatch(groupA, "NAJIB", "m-a2-s1", "m-a2-s2", "SRIJAN");
+        processMatch(groupA, "SAYMON", "m-a3-s1", "m-a3-s2", "SRIJAN");
+        const winnerA = sortAndRender(groupA, "table-a");
+
+        let groupB = createGroupData(["EMON", "SHAJIT", "SIFAT"]);
+        processMatch(groupB, "EMON", "m-b1-s1", "m-b1-s2", "SHAJIT");
+        processMatch(groupB, "SHAJIT", "m-b2-s1", "m-b2-s2", "SIFAT");
+        processMatch(groupB, "EMON", "m-b3-s1", "m-b3-s2", "SIFAT");
+        const winnerB = sortAndRender(groupB, "table-b");
+
+        document.getElementById("finalist-a").innerText = winnerA;
+        document.getElementById("finalist-b").innerText = winnerB;
+
+        const f1 = document.getElementById("m-f-s1").value;
+        const f2 = document.getElementById("m-f-s2").value;
+        const winnerText = document.getElementById("winner-text");
+
+        if (f1 !== "" && f2 !== "") {
+            const score1 = parseInt(f1);
+            const score2 = parseInt(f2);
+            if (score1 > score2) {
+                winnerText.innerText = `👑 CHAMPION: ${winnerA} 👑`;
+            } else if (score2 > score1) {
+                winnerText.innerText = `👑 CHAMPION: ${winnerB} 👑`;
+            } else {
+                winnerText.innerText = `🤝 Final Match Draw (Penalties Needed)`;
+            }
+        } else {
+            winnerText.innerText = "";
+        }
+
+        if (shouldSave && !applyingRemoteData) {
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(saveToSupabase, 350);
+        }
+    }
+
+    function getScores() {
+        const data = {};
+        SCORE_IDS.forEach(id => {
+            data[id] = document.getElementById(id).value;
+        });
+        return data;
+    }
+
+    async function saveToSupabase() {
+        const { error } = await supabaseClient
+            .from("tournament_scores")
+            .upsert({
+                match_id: "tournament",
+                score1: null,
+                score2: null,
+                data: getScores(),
+                updated_at: new Date().toISOString()
+            }, { onConflict: "match_id" });
+
+        if (error) {
+            console.error("Supabase save error:", error);
+            showStatus("⚠️ Could not save online");
+        } else {
+            showStatus("✓ Saved online");
+        }
+    }
+
+    async function loadFromSupabase() {
+        const { data, error } = await supabaseClient
+            .from("tournament_scores")
+            .select("data")
+            .eq("match_id", "tournament")
+            .maybeSingle();
+
+        if (error) {
+            console.error("Supabase load error:", error);
+            showStatus("⚠️ Could not load online data");
+            updateTournament(false);
+            return;
+        }
+
+        if (data && data.data) {
+            applyingRemoteData = true;
+            SCORE_IDS.forEach(id => {
+                const input = document.getElementById(id);
+                if (input) input.value = data.data[id] ?? "";
+            });
+            updateTournament(false);
+            applyingRemoteData = false;
+            showStatus("✓ Live data loaded");
+        } else {
+            updateTournament(false);
+            showStatus("✓ Ready");
+        }
+    }
+
+    function subscribeToChanges() {
+        supabaseClient
+            .channel("tournament-live")
+            .on(
+                "postgres_changes",
+                {
+                    event: "*",
+                    schema: "public",
+                    table: "tournament_scores",
+                    filter: "match_id=eq.tournament"
+                },
+                payload => {
+                    if (payload.new && payload.new.data) {
+                        applyingRemoteData = true;
+                        SCORE_IDS.forEach(id => {
+                            const input = document.getElementById(id);
+                            if (input) input.value = payload.new.data[id] ?? "";
+                        });
+                        updateTournament(false);
+                        applyingRemoteData = false;
+                        showStatus("🔄 Updated from another device");
+                    }
+                }
+            )
+            .subscribe();
+    }
+
+    function showStatus(message) {
+        let status = document.getElementById("online-status");
+        if (!status) {
+            status = document.createElement("div");
+            status.id = "online-status";
+            status.style.cssText =
+                "position:fixed;bottom:15px;right:15px;background:#121824;color:#fff;" +
+                "border:1px solid #334155;border-radius:8px;padding:8px 12px;" +
+                "font-size:12px;z-index:9999;";
+            document.body.appendChild(status);
+        }
+        status.textContent = message;
+    }
+
+    function resetTournament() {
+        if (confirm("Are you sure you want to clear all scores?")) {
+            SCORE_IDS.forEach(id => {
+                const input = document.getElementById(id);
+                if (input) input.value = "";
+            });
+            updateTournament();
+        }
+    }
+
+    window.addEventListener("load", async () => {
+        updateTournament(false);
+        await loadFromSupabase();
+        subscribeToChanges();
+    });
+</script>
+
+</body>
+</html>
